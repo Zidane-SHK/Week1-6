@@ -1,0 +1,163 @@
+## ===========================================
+## Tigers and Hyenas River Crossing Puzzle
+## ===========================================
+##
+## GOAL: Move all tigers and hyenas safely from the LEFT bank to the RIGHT bank.
+##
+## RULES:
+## 1) The boat carries 1 or 2 animals per trip.
+## 2) If hyenas ever outnumber tigers on a bank (and at least one tiger is there),
+##     that bank becomes unsafe.
+## 3) Avoid invalid states (like negative numbers).
+##
+## TASK:
+## Complete the blanks (____). Use hints in comments.
+## ===========================================
+
+
+# ---------- Step 1: Totals ----------
+# These two lines set how many tigers and hyenas we start with.
+# They never change — we’ll use them to check moves later.
+NT = ____    # total number of tigers
+NH = ____    # total number of hyenas
+
+
+# ---------- Step 2: Represent a "state" ----------
+# A "state" describes one moment in the game — who is on each bank and where the boat is.
+# Example: (3, 3, "L") means 3 tigers and 3 hyenas are on the left, and the boat is also on the left.
+
+def pretty_print(state):
+    """Show the river, boat, and animal positions."""
+    LT, LH, boat = ____      # Split the state into tigers, hyenas, and boat position.
+
+    # Create a list of animals on each side, using the totals.
+    left_bank  = ["T"] * LT + ["H"] * LH
+    right_bank = ["T"] * (____ - LT) + ["H"] * (____ - LH)
+
+    # Now show the boat — if it’s on the left, print it on that side.
+    if ____ == "L":        # check where the boat is
+        river = ["| BOAT ~~~~~ |"]
+    else:
+        river = ["| ~~~~~ BOAT |"]
+
+    # Combine the two banks and the river in one neat line for printing.
+    print(" ".join(left_bank + river + right_bank))
+
+
+# ---------- Step 3: Check valid states ----------
+# This function makes sure that numbers are possible — not negative, not too many animals.
+def check_valid(LT, LH):
+    """Return True only if animal numbers are within proper range."""
+    if (____ <= LT <= ____) and (____ <= LH <= ____):
+        return True
+    else:
+        return False
+
+
+# ---------- Step 4: Check safety ----------
+# This function checks that tigers are never outnumbered on either side.
+# If they are, it’s unsafe (the hyenas would attack them).
+def check_safe(LT, LH):
+    """Return True if tigers are never outnumbered on either bank."""
+    if LT > 0 and LT < LH:                # Too many hyenas on left?
+        return False
+    elif (____ - LT) > 0 and (____ - LT) < (____ - LH):   # Too many on right?
+        return False
+    else:
+        return True
+
+
+# ---------- Step 5: Define boat moves ----------
+# Each pair means (number_of_tigers_to_move, number_of_hyenas_to_move).
+# These are all the possible boat trips.
+MOVES = [
+    (1, 0),   # Move one tiger
+    (0, 1),   # Move one hyena
+    (____, ____),   # Move two tigers
+    (____, ____),   # Move two hyenas
+    (____, ____)    # Move one tiger and one hyena
+]
+
+
+# ---------- Step 6: Find next states ----------
+# This function figures out what new situations can happen after one boat trip.
+def find_next_states(state):
+    """Generate next valid, safe states from current one."""
+    LT, LH, boat = ____  # Get current tigers, hyenas, and boat position.
+    next_states = []                  # Make an empty list to collect new options.
+
+    # If the boat is on the LEFT side, animals move to the RIGHT.
+    if boat == ____:
+        for move in MOVES:
+            tigers_to_move, hyenas_to_move = ____, ____
+            newLT = LT - tigers_to_move    # Tigers leave the left side
+            newLH = LH - hyenas_to_move    # Hyenas leave the left side
+
+            # Add the new state only if it’s possible and safe.
+            if check_valid(____, ____) and check_safe(____, ____):
+                newState = (newLT, newLH, "R")   # Boat now on the right
+                next_states.append(newState)
+
+    # If the boat is on the RIGHT side, animals come back to the LEFT.
+    else:
+        for move in MOVES:
+            tigers_to_move, hyenas_to_move = ____, ____
+            newLT = LT + tigers_to_move    # Bring tigers back to the left
+            newLH = LH + hyenas_to_move    # Bring hyenas back to the left
+            if check_valid(____, ____) and check_safe(____, ____):
+                newState = (newLT, newLH, "L")   # Boat now on the left
+                next_states.append(newState)
+
+    return next_states
+
+
+# ---------- Step 7: Depth-First Search ----------
+# DFS means we try one path completely before backtracking to try another.
+# The stack keeps track of states still to explore.
+def depth_first_search(start, goal):
+    """Explore states using DFS until the goal is reached."""
+    stack = [(____, [____])]   # The list starts with the first state and its path.
+    visited = []               # This list remembers what we’ve already checked.
+
+    while ____:                # Keep going while we still have options.
+        state, path = stack.pop()   # Take the last option (Depth First).
+
+        if state in visited:        # If we already saw it, skip it.
+            continue
+
+        visited.append(state)       # Mark as visited.
+
+        if ____ == ____:            # Check if we reached the goal.
+            return path
+
+        for s in find_next_states(state):   # Try all next steps from here.
+            if s not in visited:
+                stack.append((s, path + [s]))   # Add new path to explore later.
+
+    return None   # If we run out of options, no solution exists.
+
+
+# ---------- Step 8: Solve ----------
+# This puts everything together, prints the start, and then the solution steps.
+def solve(start, goal):
+    """Print start, goal, and final solution."""
+    print("Start state:")
+    pretty_print(start)
+    print("Goal state:")
+    pretty_print(goal)
+    print()
+
+    solution_path = depth_first_search(start, goal)
+
+    if solution_path is not None:
+        print("Solution found!\n")
+        for st in solution_path:
+            pretty_print(st)
+    else:
+        print("No solution found.")
+
+
+# ---------- Step 9: Run ----------
+# This line starts the program.
+# Everyone begins on the left (3,3,"L") and should end on the right (0,0,"R").
+solve((____, ____, "L"), (____, ____, "R"))
